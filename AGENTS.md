@@ -69,7 +69,7 @@ with an isolated browser-local demo when unconfigured. Hosted setup and migratio
 | Submission form       | Built. Saves a pending project. No images or rich text yet                                                                                                                  |
 | Admin panel           | Featured picker, moderation queue, and discussion moderation live. Users and sprints not built                                                                              |
 | Project cover art     | Type field exists, every mock row is null so cards show derived art                                                                                                         |
-| Backend               | Supabase project created. Schema applied and tested locally, not yet pushed to the hosted project                                                                           |
+| Backend               | Hosted project has the onboarding tables and RPC (probed 2026-12-01). Submission migrations unverified                                                                      |
 | Database schema       | Existing schema plus developer onboarding, private drafts, atomic profile RPC, links, and private media policies. Local migration replay verified; hosted migration pending |
 
 Before starting work, re-read this table and correct it if it has drifted.
@@ -96,6 +96,7 @@ npm test              # All Node validation and API contract tests
 npm run test:browser  # Isolated Playwright onboarding flows (requires a browser)
 npm run test:db       # pgTAP ownership and privacy tests against local Supabase
 npm run test:onboarding:local # Real local Auth/Mailpit/Storage integration; never hosted
+npm run test:flow:local # Register, reject Gmail, submit, approve, list, upvote; local only
 npm run typecheck     # tsc -b
 npm run lint          # oxlint
 npm run format        # prettier --write .
@@ -158,6 +159,7 @@ src/
     projects/          Discovery, project detail, and submission
     sprints/           Sprint landing and detail
     admin/             Admin panel
+                       PolicyPage serves /privacy and /community-rules
 
 supabase/
   config.toml          Local stack config, kept in git. Comments sit inline, after the setting

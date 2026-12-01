@@ -11,6 +11,7 @@
     "test:browser": "playwright test",
     "test:db": "supabase test db",
     "test:onboarding:local": "node tests/local/onboarding.mjs",
+    "test:flow:local": "node tests/local/student-flow.mjs",
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "format": "prettier --write .",
