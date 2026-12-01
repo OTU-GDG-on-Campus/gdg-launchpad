@@ -68,8 +68,8 @@ test('signed-out visitors cannot load personal data or write', async () => {
   assert.equal(await api.getCurrentUser(), null)
   await assert.rejects(api.listMyProjects(), /Sign in/)
   await assert.rejects(api.getMyProfile(), /Sign in/)
-  await assert.rejects(api.toggleBookmark('project-ridgeback-scheduler'), /Sign in/)
-  await assert.rejects(api.toggleUpvote('project-ridgeback-scheduler'), /Sign in/)
+  await assert.rejects(api.toggleBookmark('project-shadowscope'), /Sign in/)
+  await assert.rejects(api.toggleUpvote('project-shadowscope'), /Sign in/)
   assert.deepEqual(await api.listBookmarkedIds(), [])
 })
 

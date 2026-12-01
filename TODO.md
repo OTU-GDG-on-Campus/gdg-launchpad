@@ -196,7 +196,7 @@ Things a reader might mistake for finished work.
 - Trending uses a derived engagement score from loaded counts, not real upvote timestamps.
 - The admin Featured Project picker was never clicked in a browser, because the demo session is
   a student and `adminOnly` blocks the route.
-- No project has a real cover image or screenshot, so tinted placeholders stand in.
+- Only demo projects with a live demo have a cover screenshot. Others use tinted placeholders.
 - Sprint demo records, including the "active" Discord Bot sprint, are placeholders when unconfigured.
 - Comment posting is not wired up. The list renders, the composer does not exist.
 - The discovery redesign has typechecked, linted, and built, but has not been reviewed in a
