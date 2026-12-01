@@ -115,6 +115,7 @@ export function resetDemo(): DemoState {
 
 export function demoProjects(): Project[] {
   const state = readDemo()
+  const comments = demoComments()
   const base = MOCK_PROJECTS.map((project) => ({
     ...project,
     authorName: project.authorId === state.user.id ? state.profile.name : project.authorName,
@@ -124,6 +125,7 @@ export function demoProjects(): Project[] {
         : project.authorHeadline,
     viewerHasUpvoted: state.signedIn && Boolean(state.votes[project.id]),
     upvoteCount: project.upvoteCount + (state.votes[project.id] ? 1 : 0),
+    commentCount: comments.filter((comment) => comment.projectId === project.id).length,
   }))
   const template = base.find((project) => project.authorId === state.user.id) ?? base[0]
   return [

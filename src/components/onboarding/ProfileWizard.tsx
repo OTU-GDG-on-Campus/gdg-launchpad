@@ -101,6 +101,10 @@ export function ProfileWizard({ profile }: { profile?: AccountProfile }) {
       await goTo(draft.step + 1, true)
       return
     }
+    await publish()
+  }
+  async function publish() {
+    if (busy) return
     const nextErrors = onboardingErrors(draft.details)
     setErrors(nextErrors)
     setAttempted(true)
@@ -165,7 +169,9 @@ export function ProfileWizard({ profile }: { profile?: AccountProfile }) {
       </nav>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2 text-xs">
         <p role="status" className="text-ink-muted">
-          {draft.saveState}
+          {editing && draft.saveState === 'All changes saved privately'
+            ? 'Draft saved. Select Save profile to update your public page.'
+            : draft.saveState}
         </p>
         {draft.saveError && (
           <Button
@@ -287,6 +293,17 @@ export function ProfileWizard({ profile }: { profile?: AccountProfile }) {
                 onClick={() => void goTo(draft.step + 1, true)}
               >
                 Skip for now
+              </Button>
+            )}
+            {editing && draft.step < 7 && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                disabled={busy}
+                onClick={() => void publish()}
+              >
+                Save profile
               </Button>
             )}
             <Button type="submit" size="lg" disabled={busy} aria-busy={busy}>
