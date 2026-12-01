@@ -20,6 +20,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
 import { ThemeProvider } from '@/lib/theme/ThemeProvider'
 import { AboutPage } from '@/pages/AboutPage'
+import { PolicyPage } from '@/pages/PolicyPage'
 import { AdminPage } from '@/pages/admin/AdminPage'
 import { ContributePage } from '@/pages/ContributePage'
 import { HomePage } from '@/pages/HomePage'
@@ -68,6 +69,8 @@ export default function App() {
               <Route path="contribute" element={<ContributePage />} />
               <Route path="admin" element={<AdminPage />} />
               <Route path="about" element={<AboutPage />} />
+              <Route path="privacy" element={<PolicyPage kind="privacy" />} />
+              <Route path="community-rules" element={<PolicyPage kind="community" />} />
               <Route path="u/:id" element={<PublicProfilePage />} />
               <Route path="me" element={<AccountLayout />}>
                 <Route index element={<Navigate to="projects" replace />} />

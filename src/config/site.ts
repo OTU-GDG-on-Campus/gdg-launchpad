@@ -67,6 +67,10 @@ export const FOOTER_GROUPS: FooterGroup[] = [
   },
   {
     heading: 'About',
-    links: [{ label: 'What is LaunchPad', to: '/about' }],
+    links: [
+      { label: 'What is LaunchPad', to: '/about' },
+      { label: 'Community rules', to: '/community-rules' },
+      { label: 'Privacy', to: '/privacy' },
+    ],
   },
 ]
