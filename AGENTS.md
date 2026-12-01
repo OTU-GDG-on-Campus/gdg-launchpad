@@ -68,7 +68,7 @@ with an isolated browser-local demo when unconfigured. Hosted setup and migratio
 | Personal pages        | Shared full profile editor, cropped avatar/banner uploads, developer identity, public/private social links, and safe public profiles. Notifications remain a placeholder    |
 | Submission form       | Built. Saves a pending project. No images or rich text yet                                                                                                                  |
 | Admin panel           | Featured picker, moderation queue, and discussion moderation live. Users and sprints not built                                                                              |
-| Project cover art     | Type field exists, every mock row is null so cards show derived art                                                                                                         |
+| Project cover art     | Demo projects use live-demo screenshots where one exists, others show derived art                                                                                           |
 | Backend               | Hosted project has the onboarding tables and RPC (probed 2026-12-01). Submission migrations unverified                                                                      |
 | Database schema       | Existing schema plus developer onboarding, private drafts, atomic profile RPC, links, and private media policies. Local migration replay verified; hosted migration pending |
 
