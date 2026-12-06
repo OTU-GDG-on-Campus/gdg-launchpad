@@ -14,6 +14,8 @@ const STATUS_TONE = { approved: 'success', pending: 'warning', rejected: 'neutra
 interface PersonalProjectListProps {
   projects: Project[]
   showStatus?: boolean
+  /** Shows an Edit link on each project. Only for lists of your own projects. */
+  editable?: boolean
   onRemove?: (id: string) => void
   removingId?: string | null
 }
@@ -21,6 +23,7 @@ interface PersonalProjectListProps {
 export function PersonalProjectList({
   projects,
   showStatus = false,
+  editable = false,
   onRemove,
   removingId,
 }: PersonalProjectListProps) {
@@ -63,12 +66,23 @@ export function PersonalProjectList({
                 {removingId === project.id ? 'Removing...' : 'Remove from saved'}
               </button>
             ) : (
-              <Link
-                to={`/projects/${project.slug}`}
-                className="text-brand-700 inline-flex min-h-10 items-center gap-3 text-sm font-semibold"
-              >
-                View project <span aria-hidden="true">&#8599;</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-5">
+                {editable && (
+                  <Link
+                    to={`/me/projects/${project.slug}/edit`}
+                    className="text-brand-700 inline-flex min-h-10 items-center text-sm font-semibold"
+                    aria-label={`Edit ${project.title}`}
+                  >
+                    Edit
+                  </Link>
+                )}
+                <Link
+                  to={`/projects/${project.slug}`}
+                  className="text-brand-700 inline-flex min-h-10 items-center gap-3 text-sm font-semibold"
+                >
+                  View project <span aria-hidden="true">&#8599;</span>
+                </Link>
+              </div>
             )}
           </div>
         </li>

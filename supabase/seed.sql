@@ -1,6 +1,18 @@
 -- Local development seed data, replayed by `npm run db:reset` after every migration.
 -- Fake people and projects only. Never apply this to the hosted project.
 
+-- Safety guard -----------------------------------------------------------------------------
+
+-- A reset always starts from an empty database. If anyone or anything already exists, this is not a
+-- throwaway local copy, so stop before fake accounts and test projects mix with real ones.
+do $$
+begin
+  if exists (select 1 from auth.users) or exists (select 1 from public.projects) then
+    raise exception 'seed.sql only runs on an empty database. It adds fake people and projects.';
+  end if;
+end
+$$;
+
 -- Users -----------------------------------------------------------------------------------
 
 -- The sign-up trigger creates each profile row, so only auth.users is written here. Fixed ids

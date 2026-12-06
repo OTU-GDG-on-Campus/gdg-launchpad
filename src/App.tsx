@@ -25,6 +25,7 @@ import { ContributePage } from '@/pages/ContributePage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { EditProjectPage } from '@/pages/account/EditProjectPage'
 import { ProjectDetailPage } from '@/pages/projects/ProjectDetailPage'
 import { ProjectsPage } from '@/pages/projects/ProjectsPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
@@ -72,6 +73,7 @@ export default function App() {
               <Route path="me" element={<AccountLayout />}>
                 <Route index element={<Navigate to="projects" replace />} />
                 <Route path="projects" element={<MyProjectsPage />} />
+                <Route path="projects/:slug/edit" element={<EditProjectPage />} />
                 <Route path="saved" element={<SavedProjectsPage />} />
                 <Route path="profile" element={<MyProfilePage />} />
                 <Route path="settings" element={<AccountSettingsPage />} />

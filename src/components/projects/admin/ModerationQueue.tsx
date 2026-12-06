@@ -14,6 +14,12 @@ import type { Project } from '@/types'
 
 type Decision = 'approved' | 'rejected'
 
+/** True when the author changed the project after posting it, so it is back for a second look. */
+function wasEdited(project: Project): boolean {
+  if (!project.updatedAt) return false
+  return Date.parse(project.updatedAt) - Date.parse(project.createdAt) > 60_000
+}
+
 const EXCERPT_LENGTH = 280
 
 export function ModerationQueue() {
@@ -108,6 +114,13 @@ export function ModerationQueue() {
                   </Link>
                 </div>
 
+                {project.coverImageUrl && (
+                  <img
+                    src={project.coverImageUrl}
+                    alt={`Cover image submitted for ${project.title}`}
+                    className="border-line mt-3 max-h-48 rounded-lg border object-cover"
+                  />
+                )}
                 <p className="text-ink-soft mt-3 text-sm leading-relaxed">{project.summary}</p>
                 {project.description && (
                   <p className="text-ink-muted mt-2 text-sm leading-relaxed whitespace-pre-line">
@@ -119,6 +132,7 @@ export function ModerationQueue() {
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Badge tone="brand">{project.category}</Badge>
+                  {wasEdited(project) && <Badge tone="warning">Edited after submission</Badge>}
                   {project.openToContributions && (
                     <Badge tone="success">Open to contributions</Badge>
                   )}

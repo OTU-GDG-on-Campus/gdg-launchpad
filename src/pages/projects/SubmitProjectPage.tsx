@@ -1,7 +1,7 @@
 // Project submission. Signed-in, registered students send a project in for coordinator review.
 
 import { RequireAuth } from '@/components/auth/RequireAuth'
-import { SubmitProjectForm } from '@/components/projects/SubmitProjectForm'
+import { ProjectForm } from '@/components/projects/ProjectForm'
 import { PageHeader } from '@/components/ui/PageHeader'
 
 export function SubmitProjectPage() {
@@ -12,7 +12,7 @@ export function SubmitProjectPage() {
         description="Submissions are reviewed by a coordinator before they appear on the feed."
       />
       <div className="max-w-2xl">
-        <SubmitProjectForm />
+        <ProjectForm />
       </div>
     </RequireAuth>
   )

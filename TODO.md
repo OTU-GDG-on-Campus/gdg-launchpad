@@ -51,7 +51,7 @@ The smallest set that makes the site real. Everything P0 below rolls up here.
 - [ ] **P0** New submissions land as `pending`, never straight to the feed
 - [ ] **P1** Cover image upload to Supabase storage, with size and type limits
 - [ ] **P1** Screenshot uploads, ordered, several per project
-- [ ] **P1** Edit and delete your own project
+- [x] **P1** Edit your own project, including the cover image (edits to a published or rejected project go back to review). Deleting is not built yet.
 - [ ] **P1** Draft state so a submission can be saved before it is finished
 - [ ] **P2** Attach a submission to an active sprint at submit time
 - [ ] **P2** Auto-fill title, description, and tags from a pasted GitHub URL

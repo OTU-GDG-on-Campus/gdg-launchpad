@@ -66,7 +66,8 @@ with an isolated browser-local demo when unconfigured. Hosted setup and migratio
 | Upvoting              | Supabase unique-constrained toggle or persistent demo votes. Configured path contract-tested, live DB test pending                                                          |
 | Auth                  | Seven-step OTP onboarding with private resumable drafts, atomic completion, and existing-user login. Separate explicit demo account. Hosted delivery unverified             |
 | Personal pages        | Shared full profile editor, cropped avatar/banner uploads, developer identity, public/private social links, and safe public profiles. Notifications remain a placeholder    |
-| Submission form       | Built. Saves a pending project. No images or rich text yet                                                                                                                  |
+| Submission form       | Built. Saves a pending project with one optional cover image. No rich text yet                                                                                              |
+| Edit own project      | Built. `/me/projects/:slug/edit` reuses the form; editing a published or rejected project sends it back to pending (database trigger). No delete yet                        |
 | Admin panel           | Featured picker, moderation queue, and discussion moderation live. Users and sprints not built                                                                              |
 | Project cover art     | Type field exists, every mock row is null so cards show derived art                                                                                                         |
 | Backend               | Supabase project created. Schema applied and tested locally, not yet pushed to the hosted project                                                                           |

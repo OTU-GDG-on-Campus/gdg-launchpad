@@ -100,10 +100,28 @@ The deploy job needs three repository secrets under Settings > Secrets and varia
 | `SUPABASE_DB_PASSWORD`  | Project Settings > Database                                |
 | `SUPABASE_PROJECT_REF`  | `eavnzbmsfpslwdgpjfjv`                                     |
 
-On pushes to main, deployment steps run only when all three are set and `SUPABASE_ACCESS_TOKEN`
-starts with `sbp_`. The job checks credentials through environment variables at step level because
-GitHub does not allow secrets in job conditions. Missing credentials skip deployment steps;
-the PR verification job still runs normally.
+On pushes to main the deploy job **fails** when any of the three is missing, or when
+`SUPABASE_ACCESS_TOKEN` does not start with `sbp_`. The error names what to add. It never skips
+quietly, so a green deploy run always means the migrations were pushed. Pull requests run the
+verification job instead, which needs no secrets.
+
+## Test data and production
+
+Fake people and projects exist only in `supabase/seed.sql`, which runs on a local `db reset` and
+nowhere else. Three things keep it out of the hosted project:
+
+- Deployment runs `supabase db push` without `--include-seed`.
+- `npm run check:migrations` fails when a migration inserts literal rows (`insert ... values`) into
+  a data table. It runs in `npm run check`, in the pull request job, and again before every deploy.
+  Copying existing rows with `insert ... select` is allowed, because that is a data migration.
+- `seed.sql` refuses to run unless the database has no accounts and no projects.
+
+## Database rules and tests
+
+`supabase/tests/project_rules.sql` checks the rules that must survive code changes: no
+self-approval, one vote per student, edits sending an approved project back to review, forged counts
+being ignored, submission validation, and cover image privacy. Run it against a migrated local stack
+with `npm run test:db`. The pull request job runs it too.
 
 ## Still to do
 
