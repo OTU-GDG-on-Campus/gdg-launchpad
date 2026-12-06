@@ -1,7 +1,6 @@
 // Versioned, browser-local demo fixtures and persistence. Only the API seam uses this store.
 
 import { MOCK_PROJECTS } from './projects'
-import { MOCK_COMMENTS } from './comments'
 import { DEMO_USER } from './users'
 import type { AccountProfile, ActivityItem, Comment, Project, User } from '@/types'
 
@@ -115,6 +114,7 @@ export function resetDemo(): DemoState {
 
 export function demoProjects(): Project[] {
   const state = readDemo()
+  const comments = demoComments()
   const base = MOCK_PROJECTS.map((project) => ({
     ...project,
     authorName: project.authorId === state.user.id ? state.profile.name : project.authorName,
@@ -124,11 +124,38 @@ export function demoProjects(): Project[] {
         : project.authorHeadline,
     viewerHasUpvoted: state.signedIn && Boolean(state.votes[project.id]),
     upvoteCount: project.upvoteCount + (state.votes[project.id] ? 1 : 0),
+    commentCount: comments.filter((comment) => comment.projectId === project.id).length,
   }))
-  const template = base.find((project) => project.authorId === state.user.id) ?? base[0]
+  const template = {
+    ...base[0],
+    authorId: state.user.id,
+    authorName: state.profile.name,
+    authorHeadline: `${state.profile.program} ${state.profile.studyYear}`,
+    coverImageUrl: null,
+    description:
+      'A sample project owned by the demo account, used to preview the student workspace.',
+    category: 'Web App' as const,
+    tags: ['React', 'TypeScript'],
+    repoUrl: null,
+    liveUrl: null,
+    openToContributions: false,
+  }
   return [
     ...base,
     ...(state.submitted ?? []),
+    {
+      ...template,
+      id: 'demo-project-approved',
+      slug: 'demo-study-spots',
+      title: 'Study Spot Finder',
+      summary: 'Demo sample: a map of quiet study spaces, owned by the demo account.',
+      status: 'approved',
+      sprintId: 'sprint-discord-bot',
+      upvoteCount: 0,
+      viewerHasUpvoted: false,
+      commentCount: 0,
+      createdAt: '2026-10-20T12:00:00.000Z',
+    },
     {
       ...template,
       id: 'demo-project-pending',
@@ -208,7 +235,6 @@ export function demoActivity(): ActivityItem[] {
 export function demoComments(): Comment[] {
   const state = readDemo()
   return [
-    ...MOCK_COMMENTS,
     {
       id: 'demo-comment',
       projectId: MOCK_PROJECTS[0].id,

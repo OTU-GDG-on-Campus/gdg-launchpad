@@ -179,7 +179,8 @@ The smallest set that makes the site real. Everything P0 below rolls up here.
 ## Legal and branding
 
 - [ ] **P0** Confirm with Ontario Tech Communications what name and mark use is permitted
-- [ ] **P0** Privacy policy page, since the site stores student accounts
+- [x] **P0** Privacy notice at /privacy, since the site stores student accounts
+- [x] **P1** Community rules at /community-rules, linked from the footer
 - [ ] **P1** Terms of use page
 - [ ] **P1** Decide whether to keep the brand blue, which is close to the university's
 
@@ -195,7 +196,7 @@ Things a reader might mistake for finished work.
 - Trending uses a derived engagement score from loaded counts, not real upvote timestamps.
 - The admin Featured Project picker was never clicked in a browser, because the demo session is
   a student and `adminOnly` blocks the route.
-- No project has a real cover image or screenshot, so tinted placeholders stand in.
+- Only demo projects with a live demo have a cover screenshot. Others use tinted placeholders.
 - Sprint demo records, including the "active" Discord Bot sprint, are placeholders when unconfigured.
 - Comment posting is not wired up. The list renders, the composer does not exist.
 - The discovery redesign has typechecked, linted, and built, but has not been reviewed in a
