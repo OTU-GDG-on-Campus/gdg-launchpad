@@ -47,6 +47,7 @@ import {
 } from '@/lib/onboarding'
 import { isAllowedStudentEmail } from '@/lib/auth/domain'
 import { validateProfileImage } from '@/lib/profileImage'
+import { coverExtension, validateCoverImage } from '@/lib/projects/cover'
 import { slugifyTitle } from '@/lib/projects/submission'
 import { MOCK_SPRINTS } from './mock/sprints'
 import { isSupabaseConfigured, supabase as configuredClient } from '@/lib/supabase/client'
@@ -824,6 +825,7 @@ interface ProjectRow {
   repo_url: string | null
   live_url: string | null
   cover_image_url: string | null
+  cover_image_path: string | null
   screenshot_urls: string[]
   author_id: string
   sprint_id: string | null
@@ -832,6 +834,7 @@ interface ProjectRow {
   comment_count: number
   open_to_contributions: boolean
   created_at: string
+  updated_at: string
   project_contributors: {
     id: string
     name: string
@@ -975,6 +978,7 @@ async function loadProjects({
     if (votesError) throw votesError
     voted = new Set((votes ?? []).map((vote) => vote.project_id as string))
   }
+  const coverUrls = await projectCoverUrls(rows.map((row) => row.cover_image_path))
   return rows.map((row) => {
     const author = profiles.find((profile) => profile.id === row.author_id)
     return {
@@ -987,7 +991,9 @@ async function loadProjects({
       tags: row.tags,
       repoUrl: row.repo_url,
       liveUrl: row.live_url,
-      coverImageUrl: row.cover_image_url,
+      coverImageUrl:
+        (row.cover_image_path && coverUrls.get(row.cover_image_path)) || row.cover_image_url,
+      coverImagePath: row.cover_image_path,
       screenshotUrls: row.screenshot_urls,
       authorId: row.author_id,
       authorName: author?.name ?? 'Student',
@@ -1007,12 +1013,51 @@ async function loadProjects({
         role: person.role,
       })),
       createdAt: row.created_at,
+      updatedAt: row.updated_at,
     }
   })
 }
 
 async function getProjectById(id: string): Promise<Project | null> {
   return (await loadProjects({ ids: [id] }))[0] ?? null
+}
+
+const COVER_BUCKET = 'project-covers'
+
+/** Signed links for stored covers, fetched in one call. A failure only hides the images. */
+async function projectCoverUrls(paths: (string | null)[]): Promise<Map<string, string>> {
+  const unique = [...new Set(paths.filter((path): path is string => Boolean(path)))]
+  if (!supabase || unique.length === 0) return new Map()
+  const { data, error } = await supabase.storage.from(COVER_BUCKET).createSignedUrls(unique, 3600)
+  if (error || !data) return new Map()
+  return new Map(
+    data.flatMap((item) =>
+      item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : [],
+    ),
+  )
+}
+
+/**
+ * Uploads a cover image into the student's own folder and returns its storage path. The bucket
+ * enforces the 5 MB limit and the allowed types again, so skipping the browser check gains nothing.
+ */
+export async function uploadProjectCover(file: File): Promise<string> {
+  validateCoverImage(file)
+  const user = await requireParticipant()
+  if (!supabase)
+    throw new Error('Cover images need a configured backend. Demo mode cannot store files.')
+  const path = `${user.id}/${crypto.randomUUID()}.${coverExtension(file.type)}`
+  const { error } = await supabase.storage
+    .from(COVER_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false, cacheControl: '3600' })
+  if (error) throw new Error('Could not upload the cover image. Check the file and try again.')
+  return path
+}
+
+/** Removes an upload that was never attached to a project. Failing to clean up is not an error. */
+export async function removeProjectCover(path: string): Promise<void> {
+  if (!supabase) return
+  await supabase.storage.from(COVER_BUCKET).remove([path])
 }
 
 async function requireAdmin(): Promise<User> {
@@ -1074,6 +1119,7 @@ export async function submitProject(details: ProjectSubmission): Promise<Project
         repo_url: details.repoUrl,
         live_url: details.liveUrl,
         open_to_contributions: details.openToContributions,
+        cover_image_path: details.coverImagePath ?? null,
         author_id: user.id,
         status: 'pending',
       })
@@ -1088,6 +1134,89 @@ export async function submitProject(details: ProjectSubmission): Promise<Project
     if (error.code !== '23505') throw new Error('Could not submit the project. Try again.')
   }
   throw new Error('Could not pick an address for this project. Try again.')
+}
+
+/**
+ * Saves changes to one of your own projects. A project that was approved or rejected goes back to
+ * pending (the database does this, whatever this function sends), so a coordinator reviews the
+ * edit again. A cover path of undefined keeps the current image, and null removes it.
+ */
+export async function updateProject(
+  projectId: string,
+  details: ProjectSubmission,
+): Promise<Project> {
+  const user = await requireParticipant()
+
+  if (!supabase) {
+    const state = readDemo()
+    const existing = (state.submitted ?? []).find((project) => project.id === projectId)
+    if (!existing || existing.authorId !== user.id) {
+      throw new Error('Sample projects cannot be edited in demo mode.')
+    }
+    const updated: Project = {
+      ...existing,
+      title: details.title,
+      summary: details.summary,
+      description: details.description,
+      category: details.category,
+      tags: details.tags,
+      repoUrl: details.repoUrl,
+      liveUrl: details.liveUrl,
+      openToContributions: details.openToContributions,
+      status:
+        existing.status === 'approved' || existing.status === 'rejected'
+          ? 'pending'
+          : existing.status,
+      updatedAt: new Date().toISOString(),
+    }
+    writeDemo({
+      ...state,
+      submitted: (state.submitted ?? []).map((project) =>
+        project.id === projectId ? updated : project,
+      ),
+    })
+    return updated
+  }
+
+  const { data: existing, error: lookupError } = await supabase
+    .from('projects')
+    .select('author_id, cover_image_path')
+    .eq('id', projectId)
+    .maybeSingle<{ author_id: string; cover_image_path: string | null }>()
+  if (lookupError) throw new Error('Could not load the project. Try again.')
+  if (!existing || existing.author_id !== user.id) {
+    throw new Error('You can only edit your own projects.')
+  }
+
+  const changes: Record<string, unknown> = {
+    title: details.title,
+    summary: details.summary,
+    description: details.description,
+    category: details.category,
+    tags: details.tags,
+    repo_url: details.repoUrl,
+    live_url: details.liveUrl,
+    open_to_contributions: details.openToContributions,
+  }
+  if (details.coverImagePath !== undefined) changes.cover_image_path = details.coverImagePath
+
+  const { data, error } = await supabase
+    .from('projects')
+    .update(changes)
+    .eq('id', projectId)
+    .eq('author_id', user.id)
+    .select('id')
+  if (error || !data || data.length === 0) {
+    throw new Error('Could not save your changes. Try again.')
+  }
+
+  const oldCover = existing.cover_image_path
+  if (details.coverImagePath !== undefined && oldCover && oldCover !== details.coverImagePath) {
+    void removeProjectCover(oldCover).catch(() => {})
+  }
+  const saved = await getProjectById(projectId)
+  if (!saved) throw new Error('Your changes were saved, but the project could not be loaded.')
+  return saved
 }
 
 /** Projects waiting for a decision, oldest first. Only coordinators can read other people's. */

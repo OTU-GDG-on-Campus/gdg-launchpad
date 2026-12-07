@@ -3,7 +3,7 @@
 // field-level messages before anything is sent.
 
 import { PROJECT_CATEGORIES } from '@/config/site'
-import type { ProjectSubmission } from '@/types'
+import type { Project, ProjectSubmission } from '@/types'
 
 export const SUBMISSION_LIMITS = {
   titleMin: 3,
@@ -40,6 +40,20 @@ export const EMPTY_SUBMISSION: SubmissionInput = {
   repoUrl: '',
   liveUrl: '',
   openToContributions: false,
+}
+
+/** Turns a saved project back into form values, so it can be edited. */
+export function projectToInput(project: Project): SubmissionInput {
+  return {
+    title: project.title,
+    summary: project.summary,
+    description: project.description,
+    category: project.category,
+    tags: project.tags.join(', '),
+    repoUrl: project.repoUrl ?? '',
+    liveUrl: project.liveUrl ?? '',
+    openToContributions: project.openToContributions,
+  }
 }
 
 function splitTags(value: string): string[] {

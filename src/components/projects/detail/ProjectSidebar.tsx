@@ -13,7 +13,8 @@ interface ProjectSidebarProps {
 }
 
 export function ProjectSidebar({ project, onUpvote }: ProjectSidebarProps) {
-  const { canParticipate } = useAuth()
+  const { canParticipate, user } = useAuth()
+  const isOwner = user?.id === project.authorId
 
   return (
     <aside className="border-line bg-surface space-y-5 rounded-xl border p-5">
@@ -28,6 +29,15 @@ export function ProjectSidebar({ project, onUpvote }: ProjectSidebarProps) {
         </svg>
         {project.viewerHasUpvoted ? 'Upvoted' : 'Upvote project'} ({project.upvoteCount})
       </Button>
+
+      {isOwner && canParticipate && (
+        <Link
+          to={`/me/projects/${project.slug}/edit`}
+          className="border-line bg-surface text-ink hover:border-ink-muted inline-flex h-10 w-full items-center justify-center rounded-lg border px-4 text-sm font-medium transition-colors"
+        >
+          Edit project
+        </Link>
+      )}
 
       {project.openToContributions && (
         <div className="bg-brand-500 text-on-brand rounded-lg px-4 py-2.5 text-center text-sm font-semibold">

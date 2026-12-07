@@ -1,4 +1,4 @@
-// Owned submissions with private moderation-status filters and no unfinished editing controls.
+// Owned submissions with private moderation-status filters and an Edit link on each.
 
 import { useState } from 'react'
 import { AccountPageHeader } from '@/components/account/AccountPageHeader'
@@ -32,8 +32,10 @@ export function MyProjectsPage() {
       <div className="border-line bg-surface-raised mb-7 rounded-xl border p-5">
         <p className="text-sm font-semibold">Keep track of what comes next.</p>
         <p className="text-ink-muted mt-2 text-sm leading-relaxed">
-          Projects need coordinator approval before going public. Submission forms, editing, and
-          coordinator feedback are still being built.
+          Projects need coordinator approval before going public. You can edit any of your projects,
+          including to add or change the cover image. Editing a published or not approved project
+          sends it back to the coordinators for review, and a published project is hidden until it
+          is approved again.
         </p>
       </div>
       <div
@@ -78,12 +80,12 @@ export function MyProjectsPage() {
           }
           hint={
             filter === 'all'
-              ? 'Your submissions will appear here when project posting becomes available.'
+              ? 'Post a project and it will appear here while it waits for review.'
               : 'Choose another filter to see the rest of your work.'
           }
         />
       ) : (
-        <PersonalProjectList projects={projects} showStatus />
+        <PersonalProjectList projects={projects} showStatus editable />
       )}
     </>
   )

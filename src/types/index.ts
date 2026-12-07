@@ -47,6 +47,8 @@ export interface Project {
   repoUrl: string | null
   liveUrl: string | null
   coverImageUrl: string | null
+  /** Storage path of the uploaded cover, when the project has one. Used when editing. */
+  coverImagePath?: string | null
   screenshotUrls: string[]
   authorId: string
   authorName: string
@@ -63,6 +65,8 @@ export interface Project {
   openToContributions: boolean
   contributors: Contributor[]
   createdAt: string
+  /** When the project was last changed. Absent for demo data. */
+  updatedAt?: string
 }
 
 /** What a student fills in on the submission form, after validation. */
@@ -75,6 +79,8 @@ export interface ProjectSubmission {
   repoUrl: string | null
   liveUrl: string | null
   openToContributions: boolean
+  /** Storage path of an uploaded cover image, or null when the project has none. */
+  coverImagePath?: string | null
 }
 
 export interface ProjectQuery {
